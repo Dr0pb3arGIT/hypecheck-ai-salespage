@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HypeCheck AI — Stop Promoting Sketchy Offers</title>
+  <meta name="description" content="HypeCheck AI helps affiliate marketers spot manipulative sales pages, fake scarcity, and low-quality offers before they damage trust with their audience." />
+  <meta property="og:title" content="HypeCheck AI — Stop Promoting Sketchy Offers" />
+  <meta property="og:description" content="Paste a sales page, URL, or PDF and get a brutally honest analysis before you attach your name to it." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg: #0a0a0c;
+      --panel: #111217;
+      --panel-2: #171921;
+      --text: #f5f7fb;
+      --muted: #b7becd;
+      --line: rgba(255,255,255,0.09);
+      --accent: #78f0b4;
+      --accent-2: #4cd1ff;
+      --danger: #ff6b6b;
+      --shadow: 0 20px 60px rgba(0,0,0,0.35);
+      --max: 1120px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(76,209,255,0.12), transparent 28%),
+        radial-gradient(circle at top right, rgba(120,240,180,0.10), transparent 22%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+    .section { padding: 88px 0; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 24px;
+      height: 1px;
+      background: rgba(120,240,180,0.6);
+      display: inline-block;
+    }
+
+    .hero {
+      padding: 96px 0 72px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 42px;
+      align-items: center;
+    }
+
+    h1 {
+      font-size: clamp(42px, 7vw, 74px);
+      line-height: 0.98;
+      margin: 18px 0 22px;
+      letter-spacing: -0.04em;
+    }
+
+    .headline-top {
+      display: block;
+      color: var(--text);
+      font-weight: 900;
+    }
+
+    .headline-mid {
+      display: block;
+      color: var(--accent-2);
+      font-weight: 800;
+      font-size: 0.56em;
+      line-height: 1.08;
+      margin-top: 14px;
+    }
+
+    .headline-bottom {
+      display: block;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.38em;
+      line-height: 1.25;
+      margin-top: 16px;
+      max-width: 14ch;
+    }
+
+    .sub {
+      font-size: 20px;
+      color: var(--muted);
+      max-width: 700px;
+      margin: 0 0 28px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin: 28px 0 18px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 52px;
+      padding: 0 22px;
+      border-radius: 14px;
+      font-weight: 800;
+      transition: transform .18s ease, opacity .18s ease, background .18s ease;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), #56e6d9);
+      color: #08110d;
+      box-shadow: 0 12px 30px rgba(120,240,180,0.18);
+    }
+    .btn-secondary {
+      border-color: var(--line);
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+    }
+
+    .micro {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .hero-card,
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.015));
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card {
+      padding: 28px;
+    }
+
+    .audit-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(255,255,255,0.05);
+      color: var(--muted);
+      border: 1px solid var(--line);
+    }
+
+    .score {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .score:last-child { border-bottom: 0; }
+    .score strong { font-size: 15px; }
+    .score span { color: var(--muted); font-size: 14px; }
+    .badge {
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .bad { background: rgba(255,107,107,0.14); color: #ffb6b6; }
+    .warn { background: rgba(255,202,87,0.12); color: #ffd97a; }
+    .good { background: rgba(120,240,180,0.12); color: #a8ffd3; }
+
+    h2 {
+      font-size: clamp(30px, 4vw, 48px);
+      line-height: 1.04;
+      margin: 14px 0 18px;
+      letter-spacing: -0.03em;
+    }
+
+    .lead {
+      font-size: 19px;
+      color: var(--muted);
+      max-width: 760px;
+      margin: 0;
+    }
+
+    .grid-3,
+    .grid-2 {
+      display: grid;
+      gap: 22px;
+      margin-top: 34px;
+    }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .card { padding: 26px; }
+    .card h3 {
+      margin: 0 0 10px;
+      font-size: 21px;
+      line-height: 1.15;
+    }
+    .card p, .card li { color: var(--muted); }
+    .card ul { margin: 14px 0 0; padding-left: 18px; }
+
+    .quote {
+      font-size: clamp(24px, 3vw, 34px);
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      max-width: 900px;
+    }
+
+    .steps {
+      counter-reset: step;
+      display: grid;
+      gap: 18px;
+      margin-top: 34px;
+    }
+    .step {
+      display: grid;
+      grid-template-columns: 62px 1fr;
+      gap: 18px;
+      align-items: start;
+      padding: 22px;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,0.03);
+    }
+    .step::before {
+      counter-increment: step;
+      content: counter(step);
+      width: 62px;
+      height: 62px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, rgba(120,240,180,0.18), rgba(76,209,255,0.16));
+      border: 1px solid rgba(255,255,255,0.08);
+      font-weight: 900;
+      font-size: 22px;
+      color: var(--text);
+    }
+
+    .price-box {
+      margin-top: 34px;
+      padding: 30px;
+      border-radius: 26px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(120,240,180,0.07), rgba(255,255,255,0.02));
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+    .price {
+      font-size: clamp(54px, 8vw, 90px);
+      font-weight: 900;
+      line-height: 1;
+      margin: 10px 0;
+      letter-spacing: -0.06em;
+    }
+    .price-sub { color: var(--muted); font-size: 18px; margin-bottom: 18px; }
+    .fine { font-size: 13px; color: var(--muted); }
+
+    footer {
+      padding: 36px 0 54px;
+      color: var(--muted);
+      font-size: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    @media (max-width: 940px) {
+      .hero-grid,
+      .grid-3,
+      .grid-2 { grid-template-columns: 1fr; }
+      .hero { padding-top: 72px; }
+      .section { padding: 72px 0; }
+    }
+  </style>
+</head>
+<body>
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow">Affiliate Due Diligence Tool</div>
+        <h1>
+          <span class="headline-top">Stop Promoting Sketchy Offers.</span>
+          <span class="headline-mid">Paste any sales page, URL, or PDF and let HypeCheck AI expose the manipulation, fluff, and fake urgency before your name gets attached to it.</span>
+          <span class="headline-bottom">So you protect trust, dodge garbage offers, and promote with your reputation intact.</span>
+        </h1>
+        <p class="sub">
+          HypeCheck AI is your brutally honest affiliate sidekick. It tells you what an offer <em>really</em> is, who it's actually for, and whether it passes the sniff test — without guru-speak, emotional manipulation, or fake certainty.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#cta">Get HypeCheck AI for $7</a>
+          <a class="btn btn-secondary" href="#how-it-works">See How It Works</a>
+        </div>
+        <div class="micro">No payment processor connected yet. This live page is ready now — checkout can be plugged in later.</div>
+      </div>
+
+      <div class="hero-card">
+        <div class="audit-head">
+          <div>
+            <div class="pill">Sample Offer Audit</div>
+            <h3 style="margin:12px 0 0; font-size:24px;">“Make $17,203 by Friday” Funnel</h3>
+          </div>
+          <div class="badge bad">Fail</div>
+        </div>
+        <div class="score">
+          <div>
+            <strong>Claim Credibility</strong>
+            <span>Revenue claim lacks proof and context</span>
+          </div>
+          <div class="badge bad">Weak</div>
+        </div>
+        <div class="score">
+          <div>
+            <strong>Scarcity Check</strong>
+            <span>Countdown pressure appears artificial</span>
+          </div>
+          <div class="badge warn">Questionable</div>
+        </div>
+        <div class="score">
+          <div>
+            <strong>Offer Originality</strong>
+            <span>Feels like recycled PLR with new paint</span>
+          </div>
+          <div class="badge bad">Low</div>
+        </div>
+        <div class="score">
+          <div>
+            <strong>Audience Fit</strong>
+            <span>Only suitable for desperate beginners chasing hope</span>
+          </div>
+          <div class="badge warn">Poor Fit</div>
+        </div>
+        <div class="score">
+          <div>
+            <strong>Verdict</strong>
+            <span>Do not promote unless you enjoy refund requests and trust erosion</span>
+          </div>
+          <div class="badge bad">Avoid</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="eyebrow">The Real Problem</div>
+      <h2>Your audience trusts you. Most affiliate offers don't deserve that trust.</h2>
+      <p class="lead">
+        Too many affiliate marketers get trapped in the same ugly loop: see a hot offer, read a hype-heavy page, get emotionally sold, promote it anyway, then deal with buyer remorse, unsubscribes, and a reputation hit later. HypeCheck AI gives you a cold shower before you make a dumb decision in public.
+      </p>
+
+      <div class="grid-3">
+        <div class="card">
+          <h3>Fake scarcity everywhere</h3>
+          <p>“Closing tonight.” “Only 17 spots left.” “This price disappears in an hour.” Most of it is theater. HypeCheck AI flags the pressure tactics before they pressure <em>you</em>.</p>
+        </div>
+        <div class="card">
+          <h3>Testimonials you can't trust</h3>
+          <p>Plenty of offers lean on screenshots, vague wins, and suspiciously polished praise. HypeCheck AI calls out weak proof and tells you when the social validation looks manufactured.</p>
+        </div>
+        <div class="card">
+          <h3>Repackaged garbage in new wrapping</h3>
+          <p>Some “new” products are just reworded PLR zombies or stale strategy bundles with better copy. HypeCheck AI helps you spot the recycled stuff before your audience does.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how-it-works">
+    <div class="wrap">
+      <div class="eyebrow">How It Works</div>
+      <h2>Paste the pitch. Get the truth.</h2>
+      <p class="lead">
+        HypeCheck AI was built to do one job extremely well: analyze digital offers without getting seduced by the copy. It strips away the hype and gives you a structured read on what you're really looking at.
+      </p>
+
+      <div class="steps">
+        <div class="step">
+          <div>
+            <h3>Drop in the sales page</h3>
+            <p>Paste the text, send the URL, or upload the PDF. No complicated setup. No weird workflow. Just feed it the offer you’re considering.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div>
+            <h3>Get a structured breakdown</h3>
+            <p>HypeCheck AI tells you what the product actually is, who it’s for, what it promises, where the red flags are, and whether the page relies on manipulation more than substance.</p>
+          </div>
+        </div>
+        <div class="step">
+          <div>
+            <h3>Promote with confidence — or walk away</h3>
+            <p>Instead of gambling with your credibility, you make a clear-eyed decision. Promote the winners. Ignore the junk. Keep your standards high.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="eyebrow">What It Helps You Catch</div>
+      <h2>The kind of nonsense that quietly wrecks affiliate reputations</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Hype without substance</h3>
+          <ul>
+            <li>Big income claims with no believable mechanism</li>
+            <li>Promises built on fantasy math</li>
+            <li>“Revolutionary” products that say almost nothing concrete</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Manipulation dressed as marketing</h3>
+          <ul>
+            <li>Fake countdowns and artificial urgency</li>
+            <li>Emotion-heavy copy designed to bypass common sense</li>
+            <li>Scarcity language that looks suspiciously reusable</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Weak proof</h3>
+          <ul>
+            <li>Testimonials with no specificity</li>
+            <li>Suspicious screenshots and unverifiable wins</li>
+            <li>Social proof that feels copied, cropped, or inflated</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Bad audience fit</h3>
+          <ul>
+            <li>Offers that might convert but leave buyers angry</li>
+            <li>Products that attract the wrong expectations</li>
+            <li>Funnels that damage trust even when commissions look tempting</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="eyebrow">Why It Matters</div>
+      <p class="quote">
+        Every time you send your audience to a low-quality offer, you're borrowing trust from your future self — and interest gets expensive fast.
+      </p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="eyebrow">Who This Is For</div>
+      <h2>Built for affiliates who want to win without becoming scammers in nicer clothes</h2>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Affiliate marketers</h3>
+          <p>You want commissions, but not at the cost of your name. HypeCheck AI helps you filter offers before they ever hit your list or social posts.</p>
+        </div>
+        <div class="card">
+          <h3>Newsletter operators</h3>
+          <p>If you monetize attention, you need standards. This helps you avoid promoting offers that create short-term revenue and long-term audience damage.</p>
+        </div>
+        <div class="card">
+          <h3>Creators building trust</h3>
+          <p>If your edge is credibility, this becomes a fast due-diligence layer that keeps you from accidentally recommending nonsense with a shiny headline.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="eyebrow">What You Get</div>
+      <h2>A cheap filter that can save you from expensive embarrassment</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Structured offer analysis</h3>
+          <p>Get a clear summary of the product, audience, promise, mechanism, and risk profile — without the emotional smoke machine.</p>
+        </div>
+        <div class="card">
+          <h3>Red flag detection</h3>
+          <p>Spot fake scarcity, weak proof, inflated promises, and recycled positioning before you attach your name to it.</p>
+        </div>
+        <div class="card">
+          <h3>Confidence to promote — or pass</h3>
+          <p>You don’t need every offer to be perfect. You just need to know which ones are safe enough to stand behind and which ones deserve the bin.</p>
+        </div>
+        <div class="card">
+          <h3>Fast decisions</h3>
+          <p>No more reading 9,000 words of sales copy while trying to guess what’s real. Drop it in, get the truth, move on.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="cta">
+    <div class="wrap">
+      <div class="price-box">
+        <div class="eyebrow" style="justify-content:center; width:100%;">Launch Pricing</div>
+        <h2 style="margin-bottom:10px;">Get HypeCheck AI for less than the cost of promoting one bad offer</h2>
+        <div class="price">$7</div>
+        <div class="price-sub">One low-friction decision that can help you avoid high-friction regret.</div>
+        <div class="cta-row" style="justify-content:center;">
+          <a class="btn btn-primary" href="#cta">Checkout Coming Soon</a>
+        </div>
+        <div class="fine">No payment processor is connected yet. The page is live now and ready for checkout wiring later.</div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      HypeCheck AI — for affiliates who would rather build trust than chase trash.
+    </div>
+  </footer>
+</body>
+</html>
